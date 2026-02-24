@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九九峰智慧導覽 4.0</title>
+
+<style>
+body{
+font-family: Arial;
+margin:0;
+background:#f4f4f4;
+text-align:center;
+}
+
+header{
+background:#6a1b9a;
+color:white;
+padding:18px;
+font-size:20px;
+}
+
+.map-container{
+position:relative;
+width:95%;
+margin:15px auto;
+}
+
+.map-container img{
+width:100%;
+border-radius:10px;
+}
+
+.marker{
+position:absolute;
+width:20px;
+height:20px;
+background:red;
+border-radius:50%;
+display:none;
+}
+
+#userLocation{
+position:absolute;
+width:16px;
+height:16px;
+background:blue;
+border-radius:50%;
+display:none;
+}
+
+canvas{
+position:absolute;
+top:0;
+left:0;
+}
+</style>
+</head>
+
+<body>
+
+<header>九九峰智慧導覽 4.0</header>
+
+<div class="map-container" id="mapBox">
+<img src="yourmap.jpg" id="mapImg">
+<canvas id="lineCanvas"></canvas>
+
+<div id="balloon" class="marker" style="top:15%; left:75%;"></div>
+<div id="food" class="marker" style="top:55%; left:40%;"></div>
+<div id="restroom" class="marker" style="top:70%; left:50%;"></div>
+<div id="photo" class="marker" style="top:45%; left:60%;"></div>
+
+<div id="userLocation"></div>
+</div>
+
+<script>
+
+// ======= 請填入真實邊界座標 =======
+const topLeft = { lat: 23.979000, lng: 120.685000 };
+const bottomRight = { lat: 23.975500, lng: 120.690500 };
+// ==================================
+
+function gpsToPixel(lat,lng){
+
+let map = document.getElementById("mapBox");
+let width = map.offsetWidth;
+let height = map.offsetHeight;
+
+let xRatio = (lng - topLeft.lng) / (bottomRight.lng - topLeft.lng);
+let yRatio = (topLeft.lat - lat) / (topLeft.lat - bottomRight.lat);
+
+let x = xRatio * width;
+let y = yRatio * height;
+
+return {x,y};
+}
+
+function updateLocation(){
+
+if(navigator.geolocation){
+navigator.geolocation.watchPosition(position=>{
+
+let lat = position.coords.latitude;
+let lng = position.coords.longitude;
+
+let pixel = gpsToPixel(lat,lng);
+
+let userDot = document.getElementById("userLocation");
+userDot.style.left = pixel.x + "px";
+userDot.style.top = pixel.y + "px";
+userDot.style.display="block";
+
+});
+}
+}
+
+updateLocation();
+
+</script>
+
+</body>
+</html>
